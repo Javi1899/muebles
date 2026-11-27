@@ -396,6 +396,12 @@
     text-shadow: 0 0 6px rgba(240,98,146,0.8);
   }
 
+  .badge-local {
+    background: rgba(255,214,0,0.12);
+    color: #ffd600;
+    border: 1px dashed rgba(255,214,0,0.6);
+  }
+
   /* Day number colored ring for collection days */
   .day-num.is-martes {
     color: var(--martes-glow);
@@ -546,6 +552,7 @@
       <div class="legend-item"><div class="legend-dot" style="background:rgba(230,81,0,0.6);border:1px solid #ff9800"></div>1ER VIERNES (PEÑAMELLERA BAJA)</div>
       <div class="legend-item"><div class="legend-dot" style="background:rgba(136,14,79,0.6);border:1px solid #f06292"></div>ÚLT. VIERNES (PEÑAMELLERA ALTA)</div>
       <div class="legend-item"><div class="legend-dot" style="background:transparent;border:none;font-size:0.85rem">⚠️</div>FESTIVO</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(255,214,0,0.12);border:1px dashed #ffd600"></div>FESTIVO LOCAL</div>
     </div>
   </div>
 
@@ -584,12 +591,38 @@ const FESTIVOS = {
   '2027-12-25': 'Natividad del Señor',
 };
 
+// ── FESTIVOS LOCALES 2027 (BOPA núm. 110 de 10-VI-2026) ───────────────────
+const FESTIVOS_LOCALES = {
+  '2027-02-08': [{ concejo: 'RIBADESELLA', nombre: 'Lunes de Carnaval' }],
+  '2027-05-18': [{ concejo: 'OVIEDO', nombre: 'Martes de Campo' }],
+  '2027-05-21': [{ concejo: 'PARRES', nombre: 'Santa Rita de Casia' }],
+  '2027-06-14': [{ concejo: 'PEÑAMELLERA ALTA', nombre: 'San Antonio (día posterior)' }],
+  '2027-06-24': [{ concejo: 'RIBADESELLA', nombre: 'San Juan' }],
+  '2027-07-12': [{ concejo: 'COLUNGA', nombre: 'Virgen de Loreto en Colunga' }],
+  '2027-07-23': [{ concejo: 'PEÑAMELLERA ALTA', nombre: 'La Magdalena (día posterior)' }],
+  '2027-07-26': [{ concejo: 'PARRES', nombre: 'El Bollín' }],
+  '2027-08-17': [{ concejo: 'PEÑAMELLERA BAJA', nombre: 'Día siguiente a San Roque' }],
+  '2027-08-24': [{ concejo: 'COLUNGA', nombre: 'Martes de San Roque Lastres' }],
+  '2027-09-20': [{ concejo: 'PEÑAMELLERA BAJA', nombre: 'Lunes siguiente a San Cipriano' }],
+  '2027-09-21': [{ concejo: 'OVIEDO', nombre: 'San Mateo' }],
+};
+
+const CONCEJO_CORTO = {
+  'RIBADESELLA': 'RIBADES…',
+  'PEÑAMELLERA ALTA': 'PEÑ. ALTA',
+  'PEÑAMELLERA BAJA': 'PEÑ. BAJA',
+};
+
 function isoKey(y, m, d) {
   return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 }
 
 function isFestivo(y, m, d) {
   return FESTIVOS[isoKey(y, m, d)] || null;
+}
+
+function getFestivosLocales(y, m, d) {
+  return FESTIVOS_LOCALES[isoKey(y, m, d)] || [];
 }
 
 // ── REGLAS DE RECOGIDA ────────────────────────────────────────────────────
@@ -730,6 +763,24 @@ function renderCalendar() {
       cell.appendChild(badge);
     });
 
+    const locales = getFestivosLocales(y, m, d);
+    locales.forEach(loc => {
+      const badge = document.createElement('span');
+      badge.className = 'day-badge badge-local';
+      badge.textContent = CONCEJO_CORTO[loc.concejo] || loc.concejo;
+      badge.title = `Festivo local ${loc.concejo}: ${loc.nombre}`;
+      cell.appendChild(badge);
+    });
+    const localEnRecogida = locales.find(loc => recList.some(r => r.lugar === loc.concejo));
+
+    if (localEnRecogida && !festivo) {
+      const icon = document.createElement('span');
+      icon.className = 'festivo-icon';
+      icon.textContent = '⚠️';
+      icon.title = localEnRecogida.nombre;
+      cell.appendChild(icon);
+    }
+
     if (festivo && recList.length > 0) {
       const icon = document.createElement('span');
       icon.className = 'festivo-icon';
@@ -839,6 +890,14 @@ function renderPanel(bodyId, mon, sun) {
       const alerta = document.createElement('span');
       alerta.className = 'alerta-festivo';
       alerta.innerHTML = `⚠️ ATENCIÓN: COINCIDE CON FESTIVO, PUEDE HABER CAMBIOS`;
+      info.appendChild(alerta);
+    }
+
+    const local = getFestivosLocales(y, m, d).find(loc => loc.concejo === rec.lugar);
+    if (local && !festivo) {
+      const alerta = document.createElement('span');
+      alerta.className = 'alerta-festivo';
+      alerta.textContent = `⚠️ ATENCIÓN: FESTIVO LOCAL (${local.nombre}), PUEDE HABER CAMBIOS`;
       info.appendChild(alerta);
     }
 
