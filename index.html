@@ -24,6 +24,8 @@
     --viernes-naranja-glow: #ff9800;
     --viernes-rosa: #880e4f;
     --viernes-rosa-glow: #f06292;
+    --plasticos: #5e35b1;
+    --plasticos-glow: #b388ff;
     --festivo: #b71c1c;
     --grid-line: rgba(0, 212, 255, 0.06);
   }
@@ -396,6 +398,13 @@
     text-shadow: 0 0 6px rgba(240,98,146,0.8);
   }
 
+  .badge-plasticos {
+    background: rgba(94,53,177,0.3);
+    color: var(--plasticos-glow);
+    border: 1px solid rgba(179,136,255,0.4);
+    text-shadow: 0 0 6px rgba(179,136,255,0.8);
+  }
+
   .badge-local {
     background: rgba(255,214,0,0.12);
     color: #ffd600;
@@ -421,6 +430,11 @@
   .day-num.is-rosa {
     color: var(--viernes-rosa-glow);
     text-shadow: 0 0 8px rgba(240,98,146,0.9);
+  }
+
+  .day-num.is-plasticos {
+    color: var(--plasticos-glow);
+    text-shadow: 0 0 8px rgba(179,136,255,0.9);
   }
 
   .festivo-icon {
@@ -551,6 +565,7 @@
       <div class="legend-item"><div class="legend-dot" style="background:rgba(27,94,32,0.6);border:1px solid #66bb6a"></div>JUEVES 2º/4º (COLUNGA)</div>
       <div class="legend-item"><div class="legend-dot" style="background:rgba(230,81,0,0.6);border:1px solid #ff9800"></div>1ER VIERNES (PEÑAMELLERA BAJA)</div>
       <div class="legend-item"><div class="legend-dot" style="background:rgba(136,14,79,0.6);border:1px solid #f06292"></div>ÚLT. VIERNES (PEÑAMELLERA ALTA)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(94,53,177,0.6);border:1px solid #b388ff"></div>MIÉ 2º/3º 2027 (PLÁSTICOS COLUNGA)</div>
       <div class="legend-item"><div class="legend-dot" style="background:transparent;border:none;font-size:0.85rem">⚠️</div>FESTIVO</div>
       <div class="legend-item"><div class="legend-dot" style="background:rgba(255,214,0,0.12);border:1px dashed #ffd600"></div>FESTIVO LOCAL</div>
     </div>
@@ -638,6 +653,15 @@ function getRecogida(year, month, day) {
     const nth = Math.ceil(day / 7);
     if (nth <= 4) return { lugar: 'RIBADESELLA', tipo: 'martes', nth };
     return null; // 5º martes: no marcar
+  }
+
+  if (dow === 3) {
+    // Miércoles (solo 2027): 2º y 3º del mes → Plásticos Colunga
+    const nth = Math.ceil(day / 7);
+    if (year === 2027 && (nth === 2 || nth === 3)) {
+      return { lugar: 'PLÁSTICOS COLUNGA', corto: 'PLÁST. COLUNGA', tipo: 'plasticos', nth };
+    }
+    return null;
   }
 
   if (dow === 4) {
@@ -746,6 +770,7 @@ function renderCalendar() {
       else if (tipo === 'jueves') { numEl.classList.add('is-jueves'); badgeClass = 'badge-jueves'; }
       else if (tipo === 'naranja') { numEl.classList.add('is-naranja'); badgeClass = 'badge-naranja'; }
       else if (tipo === 'rosa') { numEl.classList.add('is-rosa'); badgeClass = 'badge-rosa'; }
+      else if (tipo === 'plasticos') { numEl.classList.add('is-plasticos'); badgeClass = 'badge-plasticos'; }
     }
 
     numEl.textContent = d;
@@ -758,8 +783,10 @@ function renderCalendar() {
       else if (rec.tipo === 'jueves') bc = 'badge-jueves';
       else if (rec.tipo === 'naranja') bc = 'badge-naranja';
       else if (rec.tipo === 'rosa') bc = 'badge-rosa';
+      else if (rec.tipo === 'plasticos') bc = 'badge-plasticos';
       badge.className = `day-badge ${bc}`;
-      badge.textContent = rec.lugar.length > 12 ? rec.lugar.substring(0,10)+'…' : rec.lugar;
+      badge.textContent = rec.corto || (rec.lugar.length > 12 ? rec.lugar.substring(0,10)+'…' : rec.lugar);
+      badge.title = rec.lugar;
       cell.appendChild(badge);
     });
 
@@ -847,6 +874,7 @@ function colorClass(tipo) {
   if (tipo === 'jueves') return { dot: 'rgba(27,94,32,0.8)', text: '#66bb6a' };
   if (tipo === 'naranja') return { dot: 'rgba(230,81,0,0.8)', text: '#ff9800' };
   if (tipo === 'rosa') return { dot: 'rgba(136,14,79,0.8)', text: '#f06292' };
+  if (tipo === 'plasticos') return { dot: 'rgba(94,53,177,0.8)', text: '#b388ff' };
   return { dot: '#aaa', text: '#aaa' };
 }
 
