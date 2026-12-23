@@ -640,6 +640,10 @@ function getFestivosLocales(y, m, d) {
   return FESTIVOS_LOCALES[isoKey(y, m, d)] || [];
 }
 
+// ── PEÑAMELLERA BAJA 2027 (fechas oficiales, bando BND/2026/1) ────────────
+// Día de recogida de cada mes, de enero a diciembre
+const PB_2027 = [8, 5, 5, 2, 7, 4, 2, 6, 3, 1, 5, 3];
+
 // ── REGLAS DE RECOGIDA ────────────────────────────────────────────────────
 // Devuelve info de recogida para un día dado (Date object o y,m,d)
 function getRecogida(year, month, day) {
@@ -686,7 +690,10 @@ function getRecogida(year, month, day) {
       if (new Date(year, month, d).getDay() === 5) { firstViernes = d; break; }
     }
 
-    if (day === firstViernes && day === lastViernes) {
+    // Peñamellera Baja: en 2027 mandan las fechas del bando
+    const diaBaja = year === 2027 ? PB_2027[month] : firstViernes;
+
+    if (day === diaBaja && day === lastViernes) {
       // Solo hay un viernes: es tanto 1er como último
       // Priorizamos PEÑAMELLERA BAJA (1er viernes) — o podemos mostrar ambas
       return [
@@ -694,7 +701,7 @@ function getRecogida(year, month, day) {
         { lugar: 'PEÑAMELLERA ALTA', tipo: 'rosa' }
       ];
     }
-    if (day === firstViernes) return { lugar: 'PEÑAMELLERA BAJA', tipo: 'naranja' };
+    if (day === diaBaja) return { lugar: 'PEÑAMELLERA BAJA', tipo: 'naranja' };
     if (day === lastViernes) return { lugar: 'PEÑAMELLERA ALTA', tipo: 'rosa' };
     return null;
   }
